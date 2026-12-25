@@ -34,7 +34,7 @@ export function tuningFor(level: number): Tuning {
     keeperReact: lerp(0.32, 0.17, l),
     focus: lerp(5, 2.6, l),
     lungers: l > 0.7 ? 2 : 1,
-    oppAttack: lerp(0.7, 1.25, l),
+    oppAttack: lerp(0.92, 1.28, l),
     window: lerp(1.35, 0.8, l),
   };
 }

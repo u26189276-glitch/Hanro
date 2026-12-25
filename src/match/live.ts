@@ -1047,11 +1047,15 @@ export class LiveSim {
           k.state = 'dive';
           k.t = 0.7;
           k.dy = Math.sign(y - k.y) || 1;
-          const held = this.rng.chance(clamp(0.3 + skill * 0.4 - (v - 14) * 0.02, 0.15, 0.75));
+          const held = this.rng.chance(clamp(0.12 + skill * 0.3 - (v - 14) * 0.015, 0.08, 0.5));
           this.events.push({ t: 'save', by: k.key, held });
           this.lastTouchSide = 1;
           if (held) this.finish({ kind: 'lost', x: LENGTH - 5, why: 'saved' });
-          else {
+          else if (!this.opt.shootout && !this.opt.tutorial && this.rng.chance(0.5)) {
+            // The pads send it onto a scrambling defender's foot.
+            this.events.push({ t: 'foot', by: k.key });
+            this.finish({ kind: 'corner', x: LENGTH - 8, why: 'foot' });
+          } else {
             // Pads send it back into the circle, usually to one side.
             const side = this.rng.chance(0.5) ? 1 : -1;
             const a = Math.PI + side * this.rng.range(0.35, 1.2);
@@ -1191,7 +1195,7 @@ export class LiveSim {
         if (!this.rng.chance(p)) continue;
         if (f.stroke.shot) {
           this.lastTouchSide = 1;
-          if (inCircle(d.x, d.y) && this.rng.chance(0.68)) {
+          if (inCircle(d.x, d.y) && this.rng.chance(0.85)) {
             this.events.push({ t: 'foot', by: d.key });
             this.finish({ kind: 'corner', x: LENGTH - 10, why: 'foot' });
             return;
@@ -1206,7 +1210,7 @@ export class LiveSim {
           return;
         }
         this.lastTouchSide = 1;
-        if (inCircle(d.x, d.y) && this.rng.chance(0.3 + v * 0.008)) {
+        if (inCircle(d.x, d.y) && this.rng.chance(0.48 + v * 0.008)) {
           // A hard ball into a crowded circle often finds a foot. That is a corner.
           this.events.push({ t: 'foot', by: d.key });
           this.finish({ kind: 'corner', x: d.x, why: 'foot' });
@@ -1361,6 +1365,12 @@ export class LiveSim {
     const win = clamp(0.74 + edge * 0.35 + sprint - (inCircle(c.x, c.y) ? 0.14 : 0), 0.42, 0.93);
     const r = this.rng.next();
     if (r < win) {
+      if (inCircle(c.x, c.y) && !this.opt.shootout && this.rng.chance(0.4)) {
+        // Desperate defending in the circle: the ball comes off a foot.
+        this.events.push({ t: 'foot', by: d.key });
+        this.finish({ kind: 'corner', x: c.x, why: 'foot' });
+        return;
+      }
       this.events.push({ t: 'tackle', by: d.key, on: c.key });
       this.finish({ kind: 'lost', x: c.x, why: 'tackled' });
     } else if (r < win + (1 - win) * 0.6 * dive) {

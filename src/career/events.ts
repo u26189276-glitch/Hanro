@@ -143,7 +143,7 @@ export const EVENTS: GameEvent[] = [
     { label: 'Open the doors', fx: [m(6500), fans(6), morale(-7)] }, { label: 'Match days only', fx: [m(2500), fans(2)] }, { label: 'No cameras', fx: [morale(2)] } ] },
   { id: 'sticks', title: 'Carbon or wood', text: 'A stick maker offers stiffer sticks. They hit harder and trap worse.', choices: [
     { label: 'Hand them to {0}', fx: [attr('sho', 2), attr('stk', -1)] }, { label: 'Hand them to {1}', fx: [attr('sho', 2, 1), attr('stk', -1, 1)] }, { label: 'Stay with the old ones', fx: [mood(1)] } ], who: ['forward', 'other'] },
-  { id: 'homesick', title: 'Homesick', text: '{0} has been here a year and still eats alone.', who: ['young'], choices: [
+  { id: 'homesick', title: 'Homesick', text: '{0} has been here a year and still eats alone.', who: ['young', 'other'], choices: [
     { label: 'Fly the family in', fx: [m(-1300), mood(18)] }, { label: 'Pair them with {1}', fx: [mood(9, 0), mood(3, 1)] }, { label: 'They will settle', fx: [mood(-8)] } ] },
   { id: 'old-boy', title: 'One more year?', text: '{0} asks, not quite looking at you, whether there is a coaching job here one day.', who: ['old'], choices: [
     { label: 'There is', fx: [mood(15), { k: 'trait', t: 'loyal' }] }, { label: 'Play first, talk later', fx: [form(2), mood(-4)] } ], weight: 0.6 },

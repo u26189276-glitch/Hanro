@@ -1,6 +1,8 @@
 import { clamp } from '../core/math';
 import type { MatchPlayer, TeamSheet } from '../match/types';
 import type { MatchSetup } from '../match/director';
+import { Rng } from '../core/rng';
+import { emergencyCover } from './cover';
 import { attendance, CAPACITY, o_effect } from './economy';
 import { fixLineup, pickLineup, slotsFor } from './lineup';
 import { CUP_NAME, DIV_NAMES } from './names';
@@ -65,6 +67,8 @@ export function matchSetup(s: GameState, o: { level: number; pace: number; momen
   const f = myFixture(s);
   const slot = currentSlot(s);
   if (!f || !slot) throw new Error('no fixture this week');
+  // A dilemma may have cost us players since the week began.
+  emergencyCover(s, new Rng(s.rng), []);
   return {
     us: sheetFor(s, s.mine), them: sheetFor(s, opponentOf(s, f)), home: f.home === s.mine, knockout: slot.type === 'cup', level: o.level, pace: o.pace, moments: o.moments,
     autoSubs: o.autoSubs, tutorial: o.tutorial, seed: s.rng, title: slotName(s, slot),

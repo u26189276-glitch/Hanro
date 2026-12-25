@@ -4,7 +4,8 @@ import { Director, type MatchResult } from '../match/director';
 import { quickMatch } from '../match/strength';
 import { attendance, CUP_PRIZE, gateIncome, money, o_effect, pay, staffBill, upkeep, wageBill } from './economy';
 import { rollEvent } from './events';
-import { fixLineup, SQUAD_MAX, SQUAD_MIN, STAR_MAX } from './lineup';
+import { emergencyCover } from './cover';
+import { fixLineup, SQUAD_MAX, STAR_MAX } from './lineup';
 import { currentSlot, fixturesIn, isFinal, matchSetup, myFixture, opponentOf, sheetFor } from './matchday';
 import { joinUs, makeOffers, news, refreshMarket, scoutsPerWeek } from './market';
 import { CUP_NAME } from './names';
@@ -236,31 +237,6 @@ export function promote(s: GameState, p: Player): string | null {
 export function letGo(s: GameState, p: Player): void {
   s.office.academy = s.office.academy.filter((id) => id !== p.id);
   delete s.players[p.id];
-}
-
-/** The club can always field a side: trialists fill any gap. */
-export function emergencyCover(s: GameState, r: Rng, notes: WeekReport['notes']): void {
-  const club = s.clubs[s.mine]!;
-  const base = [0, 70, 58, 46][club.div]!;
-  const fit = (gk: boolean): number => playersOf(s, s.mine).filter((p) => p.injury === 0 && p.ban === 0 && (p.pos === 'GK') === gk).length;
-  let n = 0;
-  const bring = (pos: Player['pos']): void => {
-    const p = makePlayer(s, r, { pos, level: base - 9 + r.normal(0, 2), age: r.int(18, 32), star: false });
-    p.years = 1;
-    p.wage = Math.round((p.wage * 0.7) / 10) * 10;
-    s.players[p.id] = p;
-    joinUs(s, p);
-    n++;
-  };
-  if (fit(true) < 1) bring('GK');
-  while (fit(false) < 11 || club.squad.length < SQUAD_MIN) {
-    const c = (pos: string): number => playersOf(s, s.mine).filter((p) => p.pos === pos && p.injury === 0).length;
-    bring(c('DF') < 4 ? 'DF' : c('MF') < 4 ? 'MF' : c('FW') < 3 ? 'FW' : r.pick(['DF', 'MF', 'FW']));
-  }
-  if (n) {
-    notes.push({ text: `${n === 1 ? 'A trialist joins' : `${n} trialists join`} on short contracts so you can field a side.`, tone: 'plain' });
-    news(s, `${n} trialist${n > 1 ? 's' : ''} signed to fill the squad.`);
-  }
 }
 
 function handleDebt(s: GameState, rep: WeekReport): void {

@@ -1,5 +1,6 @@
 import { avg, clamp } from '../core/math';
 import { Rng } from '../core/rng';
+import { emergencyCover } from './cover';
 import { blankLedger, leaguePrize, pay, sponsorWeekly, wageCapFor } from './economy';
 import { fixLineup, STAR_MAX } from './lineup';
 import { departs, legendOf, news, refreshMarket } from './market';
@@ -8,7 +9,6 @@ import { avgRating, blankStats, developWeek, fairWage, fullName, ovr, playersOf,
 import { CUP_ROUNDS, divTable, tieWinner } from './season';
 import type { Club, GameState, JobOffer, Player, Review } from './types';
 import { DIV_LEVEL, fillSquad, numberSquad, setObjective, startFixtures, takeOver } from './world';
-import { emergencyCover } from './week';
 
 export const MOVES = 2;
 export const PROMOTION_BONUS = [0, 0, 90000, 35000];

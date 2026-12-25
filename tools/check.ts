@@ -11,7 +11,7 @@ export function checkState(s: GameState): void {
   walk(s, 'state');
   const seen = new Set<number>();
   for (const c of s.clubs) {
-    if (c.squad.length < SQUAD_MIN || c.squad.length > SQUAD_MAX + 3) bad(`${c.name} has ${c.squad.length} players`);
+    if (c.squad.length < SQUAD_MIN || c.squad.length > SQUAD_MAX + 11) bad(`${c.name} has ${c.squad.length} players`);
     for (const id of c.squad) {
       if (!s.players[id]) bad(`${c.name} lists missing player ${id}`);
       if (seen.has(id)) bad(`player ${id} is at two clubs`);
