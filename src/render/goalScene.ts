@@ -258,7 +258,8 @@ export class GoalScene extends Phaser.Scene {
     }
     const far = f.far;
     this.farImg.setVisible(!!far && this.textures.exists(far.sheet));
-    const farY = Math.round(h * 0.4) + 26;
+    // The shooter stands clear of the crossbar, so the wind-up can be read.
+    const farY = Math.round(l.base - GOAL_H * l.k) + 38;
     if (far && this.farImg.visible) {
       this.farImg.setTexture(far.sheet, frameAt(far.anim, far.time)).setOrigin(FOOT_X / FRAME, FOOT_Y / FRAME).setPosition(l.cx - 12, farY).setDepth(3);
       this.g.fillStyle(num(P.ink), 0.3).fillRect(l.cx - 19, farY, 14, 2);

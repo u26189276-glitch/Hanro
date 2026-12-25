@@ -3,8 +3,8 @@ import { clamp, lerp } from '../core/math';
 import { Rng } from '../core/rng';
 import type { Kit, MatchPlayer } from '../match/types';
 import { CY, GOAL_HALF, GOAL_H, LENGTH } from '../match/pitch';
-import { ANIMS, FOOT_X, FOOT_Y, FRAME, frameAt, playerSheet, type AnimName } from './sprites';
-import { SX, SY, SZ, TOP, WORLD_H, WORLD_W, paintBack, paintCrowdRow, paintGoal, paintGround, standRows, standSpan, wx, wy, type Venue } from './ground';
+import { FOOT_X, FOOT_Y, FRAME, frameAt, playerSheet, type AnimName } from './sprites';
+import { SX, SY, SZ, TOP, WORLD_H, WORLD_W, paintBack, paintCrowdRow, paintGoal, paintGround, skyOf, standRows, standSpan, wx, wy, type Venue } from './ground';
 import { lookFrom } from './looks';
 import { num, P } from './palette';
 
@@ -160,6 +160,7 @@ export class PitchScene extends Phaser.Scene {
     this.ground?.destroy();
     this.back?.destroy();
     this.crowd.forEach((c) => c.destroy());
+    this.cameras.main.setBackgroundColor(skyOf(v)[0]!);
     this.textures.addCanvas('ground', paintGround(v).toCanvas());
     this.textures.addCanvas('back', paintBack(v).toCanvas());
     this.back = this.add.image(0, 0, 'back').setOrigin(0).setDepth(0).setScrollFactor(1);
@@ -489,5 +490,4 @@ export class PitchScene extends Phaser.Scene {
   }
 }
 
-export const animLength = (n: AnimName): number => ANIMS[n].poses.length / ANIMS[n].fps;
 export { SY };

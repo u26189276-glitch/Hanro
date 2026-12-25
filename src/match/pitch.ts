@@ -9,7 +9,6 @@ export const CIRCLE_R = 14.63;
 export const GOAL_HALF = 2.7;
 export const GOAL_H = 2.6;
 export const LINE_23 = 22.9;
-export const PC_SPOT = 14.63;
 export const STROKE_SPOT = 6.4;
 
 /** Distance from a point to the goal line between the posts of the attacked goal. */

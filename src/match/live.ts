@@ -921,6 +921,7 @@ export class LiveSim {
   // ---- movement -------------------------------------------------------------------------------
 
   private moveActor(a: Actor, dt: number): void {
+    if (a.gone) return;
     const isCarrier = this.ball.owner === a.key;
     if (a.role === 'GK' && a.side === 1 && this.flight && (this.flight.stroke.shot || this.flight.stroke.type === 'deflect')) {
       a.x += a.vx * dt;

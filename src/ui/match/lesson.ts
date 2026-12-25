@@ -83,6 +83,9 @@ export class Lesson {
   prompt(): Prompt | null {
     const d = this.c.input.device;
     const touch = d !== 'keys';
+    if (!this.waiting && this.sim.phase === 'ready') {
+      return { text: touch ? 'Free hit. Swipe right to run, or pull back to pass' : 'Free hit. Press ▶ to run, or hold Space to pass', sub: 'Take your time' };
+    }
     if (!this.waiting) {
       if (this.step === 2) return { text: 'Keep going', sub: 'A defender will come to you' };
       if (this.step === 3) return { text: 'Get into the shooting circle', sub: 'The solid white arc. Pass or run' };

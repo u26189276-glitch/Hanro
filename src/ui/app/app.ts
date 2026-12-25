@@ -12,7 +12,7 @@ import type { Stage } from '../../render/stage';
 import { button, h } from '../dom';
 import type { Input } from '../input';
 import { MatchController } from '../match/controller';
-import { settings } from '../settings';
+import { saveSettings, settings } from '../settings';
 import { settingsPanel } from '../settingsPanel';
 import { academyScreen } from './academy';
 import { clubScreen } from './club';
@@ -283,6 +283,13 @@ export class App {
     this.dialog('Menu', (d) => h('div', { class: 'stack' }, h('h2', {}, 'Menu'), h('p', { class: 'dim' }, this.unsaved ? 'This browser will not store saves. Export the career before you close the page.' : `Slot ${this.slot + 1}. The game saves itself after every step.`),
       button('Back to the game', { kind: 'main', sound: 'back', onclick: d.close }),
       button('Settings', { onclick: () => { d.close(); this.settings(); } }),
+      this.s.tutorialDone ? button('Repeat the tutorial', { onclick: () => {
+        this.s.tutorialDone = false;
+        saveSettings({ tips: [] });
+        this.commit();
+        d.close();
+        this.toast('Your next match starts with the lesson.');
+      } }) : null,
       button('Export this career', { onclick: () => this.exportSave() }),
       button('Main menu', { onclick: () => { this.save(); this.title(); } })), { cls: 'menu' });
   }

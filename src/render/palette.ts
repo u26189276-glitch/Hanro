@@ -44,5 +44,3 @@ export function colourGap(a: string, b: string): number {
   const hue = Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) / 441;
   return hue * 0.5 + Math.abs(luma(a) - luma(b)) * 0.9;
 }
-/** Black or white, whichever reads better on this colour. */
-export const onColour = (hex: string): string => (luma(hex) > 0.55 ? P.ink : P.white);

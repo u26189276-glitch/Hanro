@@ -181,6 +181,20 @@ describe('contracts and transfers', () => {
     expect(s.office.balance).toBe(bal - old.wage * 4);
     expect(s.office.staff.physio).toBe(c);
   });
+  it('leaves every rival able to field a team, however many players you buy from it', () => {
+    const rival = s.clubs.find((c) => c.id !== s.mine)!;
+    const size = rival.squad.length;
+    const keepers = playersOf(s, rival.id).filter((p) => p.pos === 'GK').length;
+    s.office.balance = 1e9;
+    for (let i = 0; i < 6; i++) {
+      const p = playersOf(s, rival.id).find((q) => q.pos === (i < 3 ? 'GK' : 'DF'))!;
+      completeSigning(s, { player: p.id, from: rival.id, fee: 1, cold: false } as never, 1);
+      expect(s.clubs[s.mine]!.squad).toContain(p.id);
+    }
+    expect(rival.squad.length).toBe(size);
+    expect(playersOf(s, rival.id).filter((p) => p.pos === 'GK').length).toBe(keepers);
+    expect(new Set(rival.squad).size).toBe(size);
+  });
 });
 
 describe('players', () => {

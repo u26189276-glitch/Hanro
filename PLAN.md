@@ -32,7 +32,7 @@ you are thrown in to make the tackle or the save. Between matches, one or two qu
 Data flow: input -> controller -> `LiveSim.command()` -> `step(dt)` -> state and events -> renderer, audio, HUD.
 The career hands the match a `MatchSetup`, and gets back a `MatchResult`. Nothing else crosses that line.
 
-The sim runs at a fixed 60 Hz step. Slow motion scales the time fed to it, so results do not depend on frame rate.
+The sim steps with the frame, never by more than 1/60 of a second at a time. Slow motion scales the time fed to it.
 
 ## Match loop
 
@@ -58,15 +58,31 @@ A printed matchday programme pinned over a floodlit blue turf: cream paper, navy
 | Property | same seed gives same match; save round trip; no NaN | vitest |
 | Simulation | 100+ seasons: crashes, money, ratings, scorelines | `npm run sim` |
 | Bot matches | drive outcomes and scores per difficulty | `npm run sim:match` |
-| Browser | tutorial, matches, corners, shootout, season rollover, refresh, mobile | Playwright |
+| Browser | tutorial, matches, corners, shootout, season rollover, refresh, mobile | `npm run test:browser` |
 
 ## Milestones
 
-- [ ] M1 Live attack is playable with placeholder art
-- [ ] M2 Full match: director, defence duels, corners, strokes, cards, shootout
-- [ ] M3 Career logic with tests and the season simulation
-- [ ] M4 Career screens, saves
-- [ ] M5 Art, animation, audio, replays
-- [ ] M6 Tutorial, settings, accessibility
-- [ ] M7 Balance, three play and improve passes
-- [ ] M8 Reviews, README, Vercel config
+- [x] M1 Live attack is playable
+- [x] M2 Full match: director, defence duels, corners, strokes, cards, shootout
+- [x] M3 Career logic with tests and the season simulation
+- [x] M4 Career screens, saves
+- [x] M5 Art, animation, audio, replays
+- [x] M6 Tutorial, settings, accessibility
+- [x] M7 Balance, three play and improve passes
+- [x] M8 Reviews, README, Vercel config
+
+## Notes from the three play and improve passes
+
+Matches were played in a real browser by a pilot that sends mouse, touch and key events, and judged from
+screenshots and numbers. No person has played it yet.
+
+**1. Reading the pitch.** Team markers looked like skateboards, banners hid the ball in live play, and red text was
+hard to read on navy. Markers became a white ring for us and a dark cross for them. Live banners shrank.
+
+**2. Choices that matter.** Over 50 bot matches for each option, Press, Direct and four forwards were better in every
+way. Now each one also concedes more, and Press tires the team. Adaptive difficulty reacts faster to a run of results.
+
+**3. Pace and feedback.** About 65% of a match is your own attacks, 20% theirs, and an opposition attack takes 2 to 3
+seconds, so the pace stayed. On short laptop windows the view zoomed out so far that empty space showed above the
+ground. It now moves closer. In the save view the crossbar hid the shooter, who now stands clear of it. A free hit
+during the first lesson now says what to do.

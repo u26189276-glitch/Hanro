@@ -1,6 +1,7 @@
 import Phaser from 'phaser';
 import { PitchScene } from './pitchScene';
 import { GoalScene } from './goalScene';
+import { WORLD_H } from './ground';
 
 /** One art pixel is always a whole number of device pixels. The view grows to fill the screen instead of stretching. */
 export interface View {
@@ -16,7 +17,9 @@ export function measure(): View {
   const dpr = window.devicePixelRatio || 1;
   const dw = Math.max(1, Math.round(window.innerWidth * dpr));
   const dh = Math.max(1, Math.round(window.innerHeight * dpr));
-  const s = Math.max(1, Math.floor(Math.min(dw / MIN_W, dh / MIN_H)));
+  let s = Math.max(1, Math.floor(Math.min(dw / MIN_W, dh / MIN_H)));
+  // Rather a slightly tighter view than tiny players with empty sky above the ground.
+  if (dh / s > WORLD_H && dw / (s + 1) >= 380 && dh / (s + 1) >= 190) s++;
   return { w: Math.ceil(dw / s), h: Math.ceil(dh / s), u: s / dpr };
 }
 

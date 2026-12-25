@@ -153,7 +153,7 @@ function paintDugouts(b: Pix, c: (h: string) => string, v: Venue): void {
 export function paintBack(v: Venue): Pix {
   const h = TOP - 22;
   const b = new Pix(WORLD_W, h);
-  const sky = v.time === 'day' ? ['#7cc4ea', '#a5d8f0', '#d5eef5'] : v.time === 'dusk' ? ['#39407f', '#8a5a94', '#e8876b'] : ['#0d0f24', '#141937', '#1f2750'];
+  const sky = skyOf(v);
   const r = new Rng(v.seed + 5);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < WORLD_W; x++) {
@@ -199,6 +199,8 @@ export function paintBack(v: Venue): Pix {
   }
   return b;
 }
+export const skyOf = (v: Venue): string[] =>
+  v.time === 'day' ? ['#7cc4ea', '#a5d8f0', '#d5eef5'] : v.time === 'dusk' ? ['#39407f', '#8a5a94', '#e8876b'] : ['#0d0f24', '#141937', '#1f2750'];
 export const standRows = (v: Venue): number => (v.stand <= 0 ? 1 : Math.min(4, 1 + Math.ceil(v.stand * 0.65)));
 export const standSpan = (v: Venue): [number, number] => {
   const w = v.stand <= 0 ? WORLD_W : Math.min(WORLD_W, 330 + v.stand * 110);

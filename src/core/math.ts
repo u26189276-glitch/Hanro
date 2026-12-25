@@ -1,6 +1,5 @@
 export const clamp = (v: number, lo: number, hi: number): number => (v < lo ? lo : v > hi ? hi : v);
 export const lerp = (a: number, b: number, t: number): number => a + (b - a) * t;
-export const invLerp = (a: number, b: number, v: number): number => clamp((v - a) / (b - a), 0, 1);
 export const dist = (ax: number, ay: number, bx: number, by: number): number => Math.hypot(ax - bx, ay - by);
 export const angleDiff = (a: number, b: number): number => {
   let d = (a - b) % (Math.PI * 2);

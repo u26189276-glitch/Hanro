@@ -1,6 +1,6 @@
 import { clamp } from '../../core/math';
 import type { AttrId, Club, GameState, Player } from '../../career/types';
-import { ATTRS, ovr, rangeText, seenOvr, seenPot, TRAITS } from '../../career/players';
+import { ATTRS, rangeText, seenOvr, seenPot, TRAITS } from '../../career/players';
 import type { Kit } from '../../match/types';
 import { cupPix, FACE, kitPix, portraitPix } from '../../render/portrait';
 import { badge } from '../badge';
@@ -104,4 +104,3 @@ export function choose<T extends string>(label: string, now: T, opts: Choice<T>[
 export const kv = (k: string, v: Node | string | number, cls = ''): HTMLElement => h('div', { class: `kv ${cls}` }, h('span', {}, k), h('b', {}, v));
 export const signed = (n: number): string => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '0');
 export const playerCell = (p: Player, open?: () => void): HTMLElement => h('span', { class: 'who-cell' }, starMark(p), open ? link(`${p.first[0]} ${p.last}`, open, `${p.first} ${p.last}`) : `${p.first[0]} ${p.last}`);
-export const topRating = (p: Player): number => ovr(p);

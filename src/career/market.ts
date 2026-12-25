@@ -1,5 +1,5 @@
 import { clamp } from '../core/math';
-import type { Rng } from '../core/rng';
+import { Rng } from '../core/rng';
 import type { Pos } from '../match/types';
 import { money, pay, wageBill } from './economy';
 import { fixLineup, SQUAD_MAX, SQUAD_MIN, STAR_MAX } from './lineup';
@@ -144,7 +144,12 @@ export function completeSigning(s: GameState, l: Listing, fee: number): void {
   const p = s.players[l.player]!;
   if (l.from !== null) {
     const seller = s.clubs[l.from]!;
-    seller.squad = seller.squad.filter((id) => id !== p.id);
+    // They bring in someone nearly as good, so that no club runs short, however many you buy.
+    const r = new Rng((s.rng ^ Math.imul(p.id, 2654435761)) >>> 0);
+    const cover = makePlayer(s, r, { pos: p.pos, level: ovr(p) - 3, star: false });
+    cover.num = p.num;
+    s.players[cover.id] = cover;
+    seller.squad = seller.squad.map((id) => (id === p.id ? cover.id : id));
     pay(s, 'transfers', -fee);
     if (!s.records.buy || fee > s.records.buy.n) s.records.buy = { name: fullName(p), n: fee };
   }

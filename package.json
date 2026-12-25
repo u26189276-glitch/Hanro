@@ -11,6 +11,7 @@
     "test": "vitest run",
     "font": "node tools/make-font.mjs",
     "sim:match": "sh tools/mm.sh",
+    "test:browser": "node tools/play.mjs",
     "sim": "tsx tools/seasons.ts"
   },
   "dependencies": {

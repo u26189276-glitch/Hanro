@@ -26,9 +26,11 @@ export function pilot(app: Any, o: { skill?: number; keys?: boolean; touch?: boo
     gesture = { t: performance.now(), steps: steps.map(([at, go]) => ({ at, go })) };
   };
   const unit = (): number => app.stage.view.u;
+  let pressed = 0;
   const fire = (type: string, x: number, y: number): void => {
+    if (type !== 'pointermove') pressed = type === 'pointerdown' ? 1 : 0;
     const el = document.querySelector('.touch');
-    el?.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: o.touch ? 'touch' : 'mouse', clientX: x * unit(), clientY: y * unit(), button: 0 }));
+    el?.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 1, pointerType: o.touch ? 'touch' : 'mouse', clientX: x * unit(), clientY: y * unit(), button: type === 'pointermove' ? -1 : 0, buttons: pressed }));
   };
   const key = (code: string, down: boolean): void => void document.body.dispatchEvent(new KeyboardEvent(down ? 'keydown' : 'keyup', { code, key: code, bubbles: true, cancelable: true }));
   const drag = (dx: number, dy: number, hold: number): void => {
@@ -65,7 +67,8 @@ export function pilot(app: Any, o: { skill?: number; keys?: boolean; touch?: boo
     if (sim.phase === 'over') return;
     const l = mode.lesson;
     if (l?.active) {
-      if (!l.waiting) return;
+      // A free hit during the lesson waits for the player, like any other.
+      if (!l.waiting) return sim.phase === 'ready' ? move('sprint') : undefined;
       if (l.step === 0) return move('sprint');
       if (l.step === 2) return move(sim.focusActor().y > 27 ? 'up' : 'down');
       const f = sim.focusActor();
