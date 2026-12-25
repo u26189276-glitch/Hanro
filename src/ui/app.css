@@ -251,7 +251,7 @@ select, input[type='text'] { background: var(--white); border: 0; border-radius:
 .swatches { display: grid; grid-template-columns: repeat(9, 1fr); gap: calc(2 * var(--u)); }
 .btn.swatch { --bg: var(--c); --lip: var(--c); min-height: calc(15 * var(--u)); padding: 0; margin: var(--u); box-shadow: 0 0 0 var(--u) var(--ink); }
 .btn.swatch.on { --bg: var(--c); box-shadow: 0 0 0 var(--u) var(--ink), 0 0 0 calc(3 * var(--u)) var(--ball), 0 0 0 calc(4 * var(--u)) var(--ink); z-index: 1; }
-.row.big { justify-content: center; background: var(--turf); gap: calc(14 * var(--u)); padding: calc(5 * var(--u)); }
+.row.big { flex-direction: row; justify-content: center; background: var(--turf); gap: calc(14 * var(--u)); padding: calc(5 * var(--u)); }
 
 /* Names and headings in tables are small, so the space around them counts as part of the button. */
 .list .link, .list .sort { position: relative; }
@@ -285,3 +285,5 @@ select, input[type='text'] { background: var(--white); border: 0; border-radius:
 
 /* Narrow screens and large text */
 .calm .toast, .calm .screen { transition: none; animation: none; }
+
+.unsaved { background: var(--coral-dark); color: var(--white); padding: calc(3 * var(--u)) calc(5 * var(--u)); }

@@ -83,6 +83,7 @@ export interface Coach {
 export type FacilityId = 'training' | 'medical' | 'academy' | 'stadium';
 export type TrainFocus = 'attack' | 'defence' | 'fitness' | 'setpiece' | 'rest';
 
+export type Role = 'injector' | 'trapper' | 'flicker' | 'stroke';
 export interface Lineup {
   /** Goalkeeper first, then in formation order. */
   xi: number[];
@@ -91,6 +92,8 @@ export interface Lineup {
   trapper: number;
   flicker: number;
   stroke: number;
+  /** Players picked for set pieces by hand. The rest follow the best attributes. */
+  chosen?: Partial<Record<Role, number>>;
 }
 
 export type Ledger = Record<'gate' | 'sponsor' | 'prize' | 'sales' | 'other' | 'wages' | 'staff' | 'upkeep' | 'transfers' | 'building', number>;

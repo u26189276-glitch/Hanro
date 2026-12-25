@@ -5,7 +5,7 @@ import { sum } from '../src/core/math';
 import { Rng } from '../src/core/rng';
 import { attendance, pay, TICKETS, upgrade, upgradeCost, wageBill, wageCapFor } from '../src/career/economy';
 import { answerEvent, applyFx, choiceText, eventOf, EVENTS, rollEvent } from '../src/career/events';
-import { fixLineup, pickLineup, SQUAD_MAX, STAR_MAX } from '../src/career/lineup';
+import { fixLineup, giveRole, pickLineup, SQUAD_MAX, STAR_MAX } from '../src/career/lineup';
 import { acceptChance, bid, canAfford, completeSigning, demand, hire, makeCoach, negotiate, releasePlayer, scout, sell, severance } from '../src/career/market';
 import { currentSlot, fixturesIn, matchSetup, myFixture, sheetFor, toMatch } from '../src/career/matchday';
 import { developWeek, fairWage, makePlayer, overallOf, ovr, playersOf, retireChance, seenOvr, seenPot, valueOf } from '../src/career/players';
@@ -259,6 +259,63 @@ describe('players', () => {
     const low = toMatch(p);
     expect(up.sho).toBeGreaterThan(low.sho + 4);
     expect(low.energy).toBeCloseTo(0.4);
+  });
+});
+
+describe('set piece roles', () => {
+  const setup = () => {
+    const s = newGame({ manager: 'T', look: 1, club: 17, seed: 5 });
+    fixLineup(s);
+    return s;
+  };
+  it('never asks one player to do two jobs at a corner', () => {
+    const s = setup();
+    const l = s.office.lineup;
+    const was = l.trapper;
+    giveRole(l, 'injector', l.trapper);
+    expect(l.injector).toBe(was);
+    fixLineup(s);
+    const { injector, trapper, flicker } = s.office.lineup;
+    expect(new Set([injector, trapper, flicker]).size).toBe(3);
+    expect(injector).toBe(was);
+  });
+  it('moves an automatic role to a better player but leaves a chosen one alone', () => {
+    const s = setup();
+    const xi = s.office.lineup.xi.filter((id) => s.players[id]!.pos !== 'GK' && id !== s.office.lineup.flicker && id !== s.office.lineup.stroke);
+    const star = s.players[xi[0]!]!;
+    star.attrs.sho = 99;
+    fixLineup(s);
+    expect(s.office.lineup.flicker).toBe(star.id);
+    giveRole(s.office.lineup, 'stroke', xi[1]!);
+    fixLineup(s);
+    expect(s.office.lineup.stroke).toBe(xi[1]);
+  });
+  it('gives a chosen taker the job back after an injury', () => {
+    const s = setup();
+    const id = s.office.lineup.xi.find((q) => s.players[q]!.pos === 'FW' && q !== s.office.lineup.flicker)!;
+    giveRole(s.office.lineup, 'flicker', id);
+    s.players[id]!.injury = 2;
+    fixLineup(s);
+    expect(s.office.lineup.flicker).not.toBe(id);
+    s.players[id]!.injury = 0;
+    s.players[id]!.attrs.pac = 99;
+    fixLineup(s);
+    expect(s.office.lineup.xi).toContain(id);
+    expect(s.office.lineup.flicker).toBe(id);
+  });
+  it('counts the goals other clubs score against us', () => {
+    const s = setup();
+    let against = 0;
+    for (let i = 0; i < 6; i++) {
+      const m = myFixture(s) ? simulateMine(s) : null;
+      against += m?.goals.filter((g) => g.side === 1).length ?? 0;
+      advance(s, m);
+    }
+    const scored = s.clubs.filter((c) => c.id !== s.mine).flatMap((c) => c.squad).reduce((n, id) => n + s.players[id]!.season.goals, 0);
+    const played = [...s.league.flat(2), ...s.cup.rounds.flatMap((c) => c.ties)].filter((f) => f.hs !== undefined);
+    const all = played.reduce((n, f) => n + f.hs! + f.as! - (f.home === s.mine ? f.hs! : f.away === s.mine ? f.as! : 0), 0);
+    expect(against).toBeGreaterThan(0);
+    expect(scored).toBe(all);
   });
 });
 

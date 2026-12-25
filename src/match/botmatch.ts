@@ -76,7 +76,7 @@ export function playMatch(setup: MatchSetup, skill: number): { result: MatchResu
       case 'drive': {
         const sim = new LiveSim(p.live);
         playDrive(sim, new Bot(skill, rng.int(1, 1e9)));
-        for (const e of sim.takeEvents()) if (e.t === 'card') dir.card(1, sim.actors[e.by]!.p.id, e.card);
+        for (const e of sim.takeEvents()) if (e.t === 'card') dir.card(1, sim.actors[e.by]!.p.id, e.card, sim.clock);
         // A person spends about a second lining up each pass, and two seconds reading the start.
         real += sim.time + sim.stats.passes * 1.1 + 3;
         dir.driveDone(sim);

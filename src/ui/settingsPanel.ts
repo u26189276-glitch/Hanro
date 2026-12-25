@@ -78,14 +78,25 @@ export function settingsPanel(back: () => void, inMatch = false): HTMLElement {
   return root;
 }
 
+/** Stops listening for a new key, if a button is waiting for one. */
+let stopWaiting: (() => void) | null = null;
 function keyButton(action: Action, i: 0 | 1, redraw: () => void): HTMLElement {
   const b = button(keyName(settings.keys[action][i]), { class: 'small key', label: `${action} key ${i + 1}: ${keyName(settings.keys[action][i])}. Activate, then press a key`, onclick: () => {
+    stopWaiting?.();
     b.textContent = 'press...';
     b.classList.add('wait');
+    const stop = (): void => {
+      window.removeEventListener('keydown', take, true);
+      stopWaiting = null;
+      b.textContent = keyName(settings.keys[action][i]);
+      b.classList.remove('wait');
+    };
     const take = (e: KeyboardEvent): void => {
+      stop();
+      // The panel was closed without a key. This one is meant for something else.
+      if (!b.isConnected) return;
       e.preventDefault();
       e.stopPropagation();
-      window.removeEventListener('keydown', take, true);
       const keys = structuredClone(settings.keys);
       // A key does one job. Taking it from another action leaves that slot empty.
       for (const a of ACTIONS) for (const k of [0, 1] as const) if (keys[a.id][k] === e.code) keys[a.id][k] = '';
@@ -96,6 +107,7 @@ function keyButton(action: Action, i: 0 | 1, redraw: () => void): HTMLElement {
       redraw();
     };
     window.addEventListener('keydown', take, true);
+    stopWaiting = stop;
   } });
   return b;
 }

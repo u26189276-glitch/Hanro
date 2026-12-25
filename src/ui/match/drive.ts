@@ -84,7 +84,10 @@ export class DriveMode implements Mode {
         if (on) this.point = { x: p.x, y: p.y };
       },
       up: (p) => this.release(p),
-      cancel: () => (this.press = null),
+      cancel: () => {
+        this.press = null;
+        this.keyAim = null;
+      },
       alt: () => this.toggleLift(),
       key: (a, down) => this.key(a, down),
     };
@@ -374,7 +377,7 @@ export class DriveMode implements Mode {
           if (!e.inCircle) hud.banner('FREE HIT', 'good', '', 900);
           break;
         case 'card':
-          dir.card(1, a!.p.id, e.card);
+          dir.card(1, a!.p.id, e.card, sim.clock);
           hud.banner(`${e.card.toUpperCase()} CARD`, 'good', `${a!.p.short} is off`, 1500);
           break;
         case 'intercept':

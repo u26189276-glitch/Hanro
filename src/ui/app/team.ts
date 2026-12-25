@@ -1,7 +1,7 @@
-import { BENCH, fixLineup, pickLineup, slotsFor, SQUAD_MAX, STAR_MAX } from '../../career/lineup';
+import { BENCH, fixLineup, giveRole, pickLineup, slotsFor, SQUAD_MAX, STAR_MAX } from '../../career/lineup';
 import { money, wageBill } from '../../career/economy';
 import { ovr, playersOf, shortName } from '../../career/players';
-import type { Lineup, Player } from '../../career/types';
+import type { Player } from '../../career/types';
 import { FORMATIONS, type Stance, type Tempo } from '../../match/types';
 import { button, h } from '../dom';
 import type { App } from './app';
@@ -70,13 +70,9 @@ function lineup(a: App): HTMLElement {
       h('div', { class: 'grow stack tight' }, h('h3', {}, 'Not in the squad'), h('div', { class: 'chips' }, rest.length ? rest.map((p) => (p.injury || p.ban ? h('span', { class: 'chip-out' }, `${shortName(p)}: ${stateOf(p)}`) : chip(p.id))) : h('span', { class: 'dim' }, 'Everyone is involved.')))),
     h('div', { class: 'actions spread' }, h('span', { class: 'dim' }, picked ? 'Now pick who to swap with.' : o.auto ? 'Your assistant picks the best side each week.' : 'Pick two players to swap them.'),
       picked ? button('Open profile', { class: 'small', onclick: () => { const id = picked!; picked = null; a.draw(); playerDialog(a, id); } }) : null,
-      button('Best side now', { class: 'small', onclick: () => { const spec = o.lineup; o.lineup = keepSpecialists(spec, pickLineup(playersOf(s, s.mine), club.formation)); a.commit(); } }),
+      button('Best side now', { class: 'small', onclick: () => { o.lineup = { ...pickLineup(playersOf(s, s.mine), club.formation), chosen: o.lineup.chosen }; fixLineup(s); a.commit(); } }),
       button(o.auto ? 'Picked for you: on' : 'Picked for you: off', { class: 'small', pressed: o.auto, onclick: () => { o.auto = !o.auto; fixLineup(s); a.commit(); } })));
 }
-const keepSpecialists = (old: Lineup, next: Lineup): Lineup => {
-  const k = (id: number, alt: number): number => (next.xi.includes(id) ? id : alt);
-  return { ...next, injector: k(old.injector, next.injector), trapper: k(old.trapper, next.trapper), flicker: k(old.flicker, next.flicker), stroke: k(old.stroke, next.stroke) };
-};
 
 function tactics(a: App): HTMLElement {
   const { s } = a;
@@ -88,7 +84,7 @@ function tactics(a: App): HTMLElement {
     const order = [...field].sort((x, y) => val(y) - val(x));
     const sel = h('select', { 'aria-label': name }, order.map((q) => h('option', { value: String(q.id), selected: q.id === p.id }, `${q.first[0]} ${q.last}, ${unit} ${val(q)}`)));
     sel.value = String(p.id);
-    sel.addEventListener('change', () => { l[key] = Number(sel.value); a.commit(); });
+    sel.addEventListener('change', () => { giveRole(l, key, Number(sel.value)); a.commit(); });
     return h('div', { class: 'role' }, face(p.look, c.kit, p.age), h('div', { class: 'grow' }, h('b', {}, name), h('small', {}, why)), sel);
   };
   return h('div', { class: 'cols scroll pad' },

@@ -295,12 +295,14 @@ export class Director {
   }
 
   /** The view calls this as cards happen so the scoreboard is right at once; the bot calls it afterwards. */
-  card(side: Side, id: number, card: Card): void {
+  card(side: Side, id: number, card: Card, clock = this.clock): void {
     const p = this.player(side, id);
-    this.cards.push({ side, id, name: p.short, card, min: this.minute });
+    // During one of our attacks the live clock runs ahead of ours, which only moves when the attack ends.
+    const at = this.elapsed + Math.max(0, this.clock - Math.max(0, clock));
+    this.cards.push({ side, id, name: p.short, card, min: clamp(Math.ceil(at / 60), 1, 60) });
     const len = card === 'green' ? 120 : card === 'yellow' ? 300 : 1e9;
     if (this.off.some((o) => o.id === id)) return;
-    this.off.push({ side, id, until: this.elapsed + len });
+    this.off.push({ side, id, until: at + len });
     this.credit(id, card === 'green' ? -0.3 : card === 'yellow' ? -0.8 : -2);
   }
 

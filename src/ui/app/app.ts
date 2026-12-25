@@ -52,7 +52,8 @@ export class App {
   private report: WeekReport | null = null;
   private dialogs: { el: HTMLElement; back: Element | null; redraw: () => void; close: () => void; locked: boolean }[] = [];
   private toastBox = h('div', { class: 'toast', role: 'status', 'aria-live': 'polite' });
-  private warned = false;
+  /** True while the newest state of the career is not in storage. */
+  private unsaved = false;
   private attract: Attract | null = null;
   /** The match on screen, if there is one. */
   match: MatchController | null = null;
@@ -191,6 +192,7 @@ export class App {
     return h('header', { class: 'top' }, crest(c), h('div', { class: 'name' }, h('b', {}, c.name), h('span', {}, `${DIV_NAMES[c.div - 1]}${bare || !played ? '' : `, ${position(s)}`}`)),
       h('div', { class: 'facts' }, h('span', { class: 'fact' }, `Season ${s.season}`, h('span', {}, s.phase === 'week' ? `Week ${s.week + 1} of ${s.calendar.length}` : 'Summer')),
         h('span', { class: `fact ${s.office.balance < 0 ? 'bad' : ''}` }, h('b', {}, money(s.office.balance)), h('span', {}, 'in the bank'))),
+      this.unsaved ? h('b', { class: 'unsaved', role: 'alert' }, 'Not saved') : null,
       button('Menu', { kind: 'quiet', class: 'small', onclick: () => this.menu() }));
   }
   private rail(): HTMLElement {
@@ -246,7 +248,7 @@ export class App {
   }
   private toastTimer = 0;
   toast(text: string, bad = false): void {
-    this.toastBox.textContent = text;
+    this.toastBox.textContent = text + (this.unsaved && !bad ? ' It is not saved. Use Export in the menu.' : '');
     this.toastBox.className = `toast on ${bad ? 'bad' : ''}`;
     if (bad) audio.ui('no');
     clearTimeout(this.toastTimer);
@@ -256,9 +258,9 @@ export class App {
   // ---- changes --------------------------------------------------------------------------------
 
   save(): void {
-    if (this.saves.save(this.slot, this.s) || this.warned) return;
-    this.warned = true;
-    this.toast('This browser would not store the save. Use Export in the menu to keep a copy.', true);
+    const was = this.unsaved;
+    this.unsaved = !this.saves.save(this.slot, this.s);
+    if (this.unsaved && !was) this.toast('This browser would not store the save. Use Export in the menu to keep a copy.', true);
   }
   /** Call after changing the career: it saves, then redraws the screen and any open panels. */
   commit(): void {
@@ -278,7 +280,7 @@ export class App {
   }
 
   private menu(): void {
-    this.dialog('Menu', (d) => h('div', { class: 'stack' }, h('h2', {}, 'Menu'), h('p', { class: 'dim' }, `Slot ${this.slot + 1}. The game saves itself after every step.`),
+    this.dialog('Menu', (d) => h('div', { class: 'stack' }, h('h2', {}, 'Menu'), h('p', { class: 'dim' }, this.unsaved ? 'This browser will not store saves. Export the career before you close the page.' : `Slot ${this.slot + 1}. The game saves itself after every step.`),
       button('Back to the game', { kind: 'main', sound: 'back', onclick: d.close }),
       button('Settings', { onclick: () => { d.close(); this.settings(); } }),
       button('Export this career', { onclick: () => this.exportSave() }),

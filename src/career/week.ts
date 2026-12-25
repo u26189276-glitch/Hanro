@@ -136,6 +136,21 @@ function applyMatch(s: GameState, f: Fixture, m: MatchResult, rep: WeekReport, r
     const q = g.assist !== null ? s.players[g.assist] : null;
     if (q) add(q, (l) => l.assists++, true);
   }
+  // Their players' records count too, or the scoring charts would miss every match against us.
+  const theirs = sheetFor(s, opp).players;
+  const lead = m.them - m.us;
+  for (const x of theirs) {
+    const p = s.players[x.id];
+    if (!p) continue;
+    const goals = m.goals.filter((g) => g.side === 1 && g.id === p.id).length;
+    const assists = m.goals.filter((g) => g.side === 1 && g.assist === p.id).length;
+    add(p, (l) => {
+      l.apps++;
+      l.goals += goals;
+      l.assists += assists;
+      l.rating += clamp(6.2 + lead * 0.15 + goals * 0.9 + assists * 0.5 + r.normal(0, 0.3) + (p.star ? 0.25 : 0), 4, 10);
+    }, false);
+  }
   const star = s.players[m.star];
   if (star) add(star, (l) => l.stars++, true);
   for (const c of m.cards) {

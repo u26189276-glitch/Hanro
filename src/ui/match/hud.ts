@@ -16,8 +16,8 @@ export class Hud {
   private scoreThem = h('b', { class: 'num' }, '0');
   private clock = h('span', { class: 'clock' }, '15:00');
   private quarter = h('span', { class: 'qtr' }, 'Q1');
-  private cardsUs = h('span', { class: 'cards' });
-  private cardsThem = h('span', { class: 'cards' });
+  private cardsUs = h('span', { class: 'pcards' });
+  private cardsThem = h('span', { class: 'pcards' });
   private focusBar = h('div', { class: 'focus', role: 'presentation' }, h('i'));
   private who = h('div', { class: 'who' });
   private bannerEl = h('div', { class: 'banner', role: 'status', 'aria-live': 'polite' });
@@ -32,7 +32,11 @@ export class Hud {
 
   constructor(us: TeamSheet, them: TeamSheet, badgeUs: HTMLElement, badgeThem: HTMLElement, onPause: () => void, onLift: () => void) {
     this.pause = button('II', { onclick: onPause, class: 'pausebtn', label: 'Pause', kind: 'quiet' });
-    this.lift = button('LIFT', { onclick: onLift, class: 'liftbtn', label: 'Lift the ball', pressed: false, kind: 'quiet' });
+    this.lift = button('LIFT', { onclick: () => {
+      // Keep the keyboard with the match, not on the button.
+      this.lift.blur();
+      onLift();
+    }, class: 'liftbtn', label: 'Lift the ball', pressed: false, kind: 'quiet' });
     const board = h('div', { class: 'board', role: 'group', 'aria-label': 'Score' },
       h('span', { class: 'side' }, this.cardsUs, badgeUs, h('span', { class: 'abbr' }, us.short)), this.scoreUs,
       h('span', { class: 'mid' }, this.quarter, this.clock),

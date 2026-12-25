@@ -1,6 +1,6 @@
 import { FORMATIONS, type Pos } from '../match/types';
 import { ovr, playersOf } from './players';
-import type { GameState, Lineup, Player } from './types';
+import type { GameState, Lineup, Player, Role } from './types';
 
 export const SQUAD_MAX = 22;
 export const SQUAD_MIN = 14;
@@ -58,9 +58,8 @@ export function fixLineup(s: GameState): void {
   const squad = playersOf(s, s.mine);
   const auto = pickLineup(squad, club.formation);
   if (o.auto || !o.lineup.xi.length) {
-    // Keep chosen specialists if they are playing.
-    const keep = (id: number, alt: number): number => (auto.xi.includes(id) ? id : alt);
-    o.lineup = { ...auto, injector: keep(o.lineup.injector, auto.injector), trapper: keep(o.lineup.trapper, auto.trapper), flicker: keep(o.lineup.flicker, auto.flicker), stroke: keep(o.lineup.stroke, auto.stroke) };
+    // Specialists you chose yourself stay for as long as they are playing.
+    o.lineup = separate(s, { ...auto, chosen: o.lineup.chosen });
     return;
   }
   const ok = (id: number | undefined): id is number => id !== undefined && club.squad.includes(id) && !!s.players[id] && available(s.players[id]!);
@@ -80,8 +79,40 @@ export function fixLineup(s: GameState): void {
   const bench = o.lineup.bench.filter((id) => ok(id) && !xi.includes(id));
   for (const id of auto.bench.concat(spare.map((p) => p.id))) if (bench.length < BENCH && !xi.includes(id) && !bench.includes(id) && s.players[id]!.pos !== 'GK') bench.push(id);
   const keep = (id: number, alt: number): number => (xi.includes(id) ? id : xi.includes(alt) ? alt : xi[xi.length - 1]!);
-  o.lineup = {
-    xi, bench: bench.slice(0, BENCH), injector: keep(o.lineup.injector, auto.injector), trapper: keep(o.lineup.trapper, auto.trapper),
+  o.lineup = separate(s, {
+    chosen: o.lineup.chosen, xi, bench: bench.slice(0, BENCH), injector: keep(o.lineup.injector, auto.injector), trapper: keep(o.lineup.trapper, auto.trapper),
     flicker: keep(o.lineup.flicker, auto.flicker), stroke: keep(o.lineup.stroke, auto.stroke),
-  };
+  });
+}
+
+/** One player cannot inject, trap and shoot the same corner. A role you chose wins over one that was filled in. */
+function separate(s: GameState, l: Lineup): Lineup {
+  // Someone who misses a match gets the job back when they return.
+  const picked = (k: Role): boolean => l.chosen?.[k] !== undefined && l.xi.includes(l.chosen[k]!);
+  for (const k of ['flicker', 'injector', 'trapper', 'stroke'] as const) if (picked(k)) l[k] = l.chosen![k]!;
+  const roles = (['flicker', 'injector', 'trapper'] as const).slice().sort((a, b) => Number(picked(b)) - Number(picked(a)));
+  const used: number[] = [];
+  for (const k of roles) {
+    if (used.includes(l[k])) {
+      const attr = k === 'flicker' ? 'sho' : k === 'injector' ? 'pas' : 'stk';
+      const free = l.xi.map((id) => s.players[id]!).filter((p) => p.pos !== 'GK' && !used.includes(p.id)).sort((a, b) => b.attrs[attr] - a.attrs[attr])[0];
+      if (free) l[k] = free.id;
+    }
+    used.push(l[k]);
+  }
+  return l;
+}
+
+/** Gives a set piece role to a player. If they already had a corner role, the two swap. */
+export function giveRole(l: Lineup, k: Role, id: number): void {
+  const chosen = { ...l.chosen };
+  if (k !== 'stroke') {
+    for (const other of ['injector', 'trapper', 'flicker'] as const) {
+      if (other === k || l[other] !== id) continue;
+      l[other] = l[k];
+      if (chosen[other] === id) chosen[other] = l[k];
+    }
+  }
+  l[k] = chosen[k] = id;
+  l.chosen = chosen;
 }

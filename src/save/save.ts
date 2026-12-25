@@ -53,7 +53,7 @@ export function problemWith(s: unknown): string | null {
     if (!Object.values(p.attrs).every((v) => Number.isFinite(v)) || ![p.age, p.pot, p.energy, p.morale, p.form, p.wage, p.years].every((v) => Number.isFinite(v))) return 'A player in this save is damaged.';
   }
   const o = g.office;
-  if (!Number.isFinite(o.balance) || !isObj(o.facilities) || !isObj(o.lineup) || !Array.isArray(o.lineup.xi) || !isObj(o.staff) || !Array.isArray(o.academy) || !Array.isArray(o.effects) || !isObj(o.sponsor) || !isObj(o.ledger)) return 'The club office in this save is damaged.';
+  if (!Number.isFinite(o.balance) || !isObj(o.facilities) || !isObj(o.lineup) || !Array.isArray(o.lineup.xi) || !isObj(o.lineup.chosen ?? {}) || !isObj(o.staff) || !Array.isArray(o.academy) || !Array.isArray(o.effects) || !isObj(o.sponsor) || !isObj(o.ledger)) return 'The club office in this save is damaged.';
   return null;
 }
 

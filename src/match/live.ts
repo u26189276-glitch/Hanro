@@ -29,6 +29,8 @@ export interface Actor {
   slotY: number;
   think: number;
   cool: number;
+  /** Sent off or sat down with a card. */
+  gone?: boolean;
   mark: number;
   /** Direction of the current lunge or dive. */
   dx: number;
@@ -146,6 +148,8 @@ export class LiveSim {
   readonly ball: Ball = { x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, owner: -1, spin: 0 };
   phase: 'ready' | 'live' | 'over' = 'ready';
   time = 0;
+  /** Seconds since the start with the ball in play, so waiting before a restart costs nothing. */
+  private liveTime = 0;
   clock: number;
   result: LiveResult | null = null;
   events: LiveEvent[] = [];
@@ -214,7 +218,7 @@ export class LiveSim {
     this.placeKeeper();
     this.assignMarks();
     for (const a of this.actors) {
-      if (a.side !== 1 || a.role === 'GK') continue;
+      if (a.side !== 1 || a.role === 'GK' || a.gone) continue;
       a.x = lerp(a.x, a.tx, 0.8);
       a.y = lerp(a.y, a.ty, 0.8);
     }
@@ -275,7 +279,7 @@ export class LiveSim {
   /** Move opponents at least `r` metres from the ball, as the rules ask at a restart. */
   private clearSpace(c: Actor, r: number): void {
     for (const a of this.actors) {
-      if (a.side !== 1 || a.role === 'GK') continue;
+      if (a.side !== 1 || a.role === 'GK' || a.gone) continue;
       const d = dist(a.x, a.y, c.x, c.y);
       if (d < r) {
         const ang = d < 0.1 ? 0 : Math.atan2(a.y - c.y, a.x - c.x);
@@ -596,6 +600,7 @@ export class LiveSim {
       }
       return;
     }
+    this.liveTime += dt;
     this.clock -= dt * this.opt.clockRate;
     this.evade = Math.max(0, this.evade - dt);
     this.dodgeCool = Math.max(0, this.dodgeCool - dt);
@@ -736,7 +741,7 @@ export class LiveSim {
       let open = 9;
       let lane = 3;
       for (const d of this.actors) {
-        if (d.side !== 1 || d.role === 'GK') continue;
+        if (d.side !== 1 || d.role === 'GK' || d.gone) continue;
         open = Math.min(open, dist(d.x + d.vx * 0.4, d.y + d.vy * 0.4, x, y));
         lane = Math.min(lane, segDist(d.x, d.y, bx, by, x, y).d);
       }
@@ -903,7 +908,7 @@ export class LiveSim {
     if (c && goalDist(c.x, c.y) < rushAt) {
       const guarded = this.actors.some((d) => d.side === 1 && d.role !== 'GK' && d.x > c.x && dist(d.x, d.y, c.x, c.y) < 4);
       if (!guarded) {
-        const toward = this.opt.shootout ? clamp((this.time - 0.7) * 0.42, 0, 0.6) : 0.4;
+        const toward = this.opt.shootout ? clamp((this.liveTime - 0.7) * 0.42, 0, 0.6) : 0.4;
         g.x = lerp(g.x, c.x, toward);
         g.y = lerp(g.y, c.y, toward);
       }
@@ -1142,6 +1147,7 @@ export class LiveSim {
     taker.y = clamp(y, 2, WIDTH - 2);
     taker.vx = taker.vy = 0;
     for (const a of this.actors) {
+      if (a.gone) continue;
       if (a.state !== 'run') {
         a.state = 'run';
         a.t = 0;
@@ -1329,7 +1335,7 @@ export class LiveSim {
     if (this.truce) return;
     let busy = this.actors.filter((a) => a.side === 1 && (a.state === 'windup' || a.state === 'lunge')).length;
     for (const d of this.actors) {
-      if (d.side !== 1 || d.role === 'GK') continue;
+      if (d.side !== 1 || d.role === 'GK' || d.gone) continue;
       const gap = dist(d.x, d.y, c.x, c.y);
       if (d.state === 'run' && d.cool <= 0 && gap < 2.9 && busy < this.tune.lungers) {
         d.state = 'windup';
@@ -1386,7 +1392,7 @@ export class LiveSim {
   private foul(d: Actor, c: Actor, byKeeper: boolean): void {
     const circle = inCircle(c.x, c.y);
     const covered = this.actors.some(
-      (o) => o !== d && o.side === 1 && o.role !== 'GK' && o.x > c.x - 0.5 && Math.abs(o.y - lerp(c.y, CY, 0.4)) < 4.5,
+      (o) => o !== d && !o.gone && o.side === 1 && o.role !== 'GK' && o.x > c.x - 0.5 && Math.abs(o.y - lerp(c.y, CY, 0.4)) < 4.5,
     );
     const stroke = circle && (byKeeper || (!covered && goalDist(c.x, c.y) < 10));
     this.events.push({ t: 'foul', by: d.key, on: c.key, inCircle: circle, stroke });
@@ -1411,6 +1417,7 @@ export class LiveSim {
 
   /** A carded defender walks off at once. The actor stays in the list so that keys keep their meaning. */
   private removeActor(d: Actor): void {
+    d.gone = true;
     d.state = 'stun';
     d.t = 1e9;
     d.x = d.tx = 45;
@@ -1421,7 +1428,7 @@ export class LiveSim {
 
   private checkClock(): void {
     if (this.clock > 0) {
-      const lost = this.time > 45 && !this.opt.shootout;
+      const lost = this.liveTime > 45 && !this.opt.shootout;
       if (lost) this.finish({ kind: 'timeout', x: this.ball.x, why: 'slow' });
       return;
     }

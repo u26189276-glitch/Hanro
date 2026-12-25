@@ -71,7 +71,7 @@ h3 { font-size: var(--f); line-height: 1.2; }
 .board .qtr { color: var(--fog); }
 .board .clock { font-family: var(--display); }
 .board .clock.low { color: var(--ball); }
-.cards { display: inline-flex; gap: var(--u); }
+.pcards { display: inline-flex; gap: var(--u); }
 .pcard { font-size: calc(8 * var(--u)); display: inline-grid; place-items: center; width: calc(8 * var(--u)); height: calc(10 * var(--u)); color: var(--ink); background: var(--green); font-family: var(--display); }
 .pcard.yellow { background: var(--ball); }
 .pcard.red { background: var(--coral); }

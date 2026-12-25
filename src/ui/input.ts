@@ -48,16 +48,21 @@ export class Input {
       }
       this.handler?.down?.(info(e));
     });
-    layer.addEventListener('pointermove', (e) => {
-      if (this.active !== null && e.pointerId !== this.active) return;
-      this.handler?.move?.(info(e), this.active !== null);
-    });
     const end = (e: PointerEvent, ok: boolean): void => {
       if (e.pointerId !== this.active) return;
       this.active = null;
       if (ok) this.handler?.up?.(info(e));
       else this.handler?.cancel?.();
     };
+    layer.addEventListener('pointermove', (e) => {
+      if (this.active !== null && e.pointerId !== this.active) return;
+      // While one mouse button is down, the browser reports the others as moves.
+      if (this.active !== null && e.pointerType === 'mouse') {
+        if (e.button === 2 && e.buttons & 2) this.handler?.alt?.();
+        else if (!(e.buttons & 1)) return end(e, true);
+      }
+      this.handler?.move?.(info(e), this.active !== null);
+    });
     layer.addEventListener('pointerup', (e) => end(e, true));
     layer.addEventListener('pointercancel', (e) => end(e, false));
     layer.addEventListener('contextmenu', (e) => e.preventDefault());
@@ -82,17 +87,21 @@ export class Input {
   }
 
   private key(e: KeyboardEvent, down: boolean): void {
-    if (!this.handler) return;
     const action = (Object.keys(settings.keys) as Action[]).find((a) => settings.keys[a].includes(e.code));
     if (!action) return;
+    // A key that comes up always counts, wherever the focus is by then. Otherwise it would stay held.
+    if (!down) {
+      if (this.held.delete(action)) this.handler?.key?.(action, false);
+      return;
+    }
+    if (!this.handler) return;
     // Buttons and fields keep their normal keyboard behaviour.
     const t = e.target as HTMLElement | null;
     if (t && t !== document.body && action !== 'pause' && t.closest('button, input, select, textarea, [role=dialog]')) return;
     e.preventDefault();
-    if (down && e.repeat) return;
+    if (e.repeat) return;
     this.use('keys');
-    if (down) this.held.add(action);
-    else this.held.delete(action);
-    this.handler.key?.(action, down);
+    this.held.add(action);
+    this.handler.key?.(action, true);
   }
 }

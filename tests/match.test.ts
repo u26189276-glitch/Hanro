@@ -58,6 +58,24 @@ describe('live attack', () => {
     expect(s.actors.filter((a) => a.side === 0)).toHaveLength(11);
     expect(s.actors.filter((a) => a.side === 1)).toHaveLength(11);
   });
+  it('never punishes a player for thinking before a restart', () => {
+    const s = live(3);
+    for (let i = 0; i < 60 * 60; i++) s.step(1 / 60);
+    expect(s.phase).toBe('ready');
+    s.move('sprint');
+    for (let i = 0; i < 20; i++) s.step(1 / 60);
+    expect(s.result?.why).not.toBe('slow');
+  });
+  it('keeps a carded defender off for the rest of the attack', () => {
+    const s = live(4);
+    const inner = s as unknown as { removeActor(a: unknown): void; restart(x: number, y: number, k: string): void };
+    const d = s.actors.find((a) => a.side === 1 && a.role === 'DF')!;
+    inner.removeActor(d);
+    inner.restart(50, 20, 'self-pass');
+    s.move('sprint');
+    for (let i = 0; i < 180 && s.phase !== 'over'; i++) s.step(1 / 60);
+    expect(d.y).toBeLessThan(0);
+  });
   it('waits for the player, then always ends, even if they do nothing more', () => {
     for (let i = 1; i <= 8; i++) {
       const s = live(i);
@@ -196,6 +214,16 @@ describe('director', () => {
     d.off.forEach((o) => { if (o.id === a) o.until = 0; });
     (d as unknown as { spend(t: number, s: number): void }).spend(10, 0);
     expect(d.off.map((o) => o.id)).toEqual([b]);
+  });
+  it('starts a card at the moment it was shown, even in the middle of our attack', () => {
+    const d = new Director(setup());
+    d.proceed();
+    const id = d.sheet(1).players[3]!.id;
+    d.card(1, id, 'yellow', d.clock - 400);
+    (d as unknown as { spend(t: number, s: number): void }).spend(420, 0);
+    expect(d.short(1)).toBe(1);
+    (d as unknown as { spend(t: number, s: number): void }).spend(300, 0);
+    expect(d.short(1)).toBe(0);
   });
   it('lasts about as long as promised', () => {
     let t = 0;
