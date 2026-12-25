@@ -57,8 +57,14 @@ export function sheetFor(s: GameState, clubId: number): TeamSheet {
   if (mine) fixLineup(s);
   const l = mine ? s.office.lineup : pickLineup(playersOf(s, clubId), c.formation);
   const coach = mine ? (s.office.staff.setpiece?.level ?? 0) * 0.03 + (s.office.training === 'setpiece' ? 0.05 : 0) + o_effect(s.office, 'corner') : 0.03 * (3 - c.div);
+  const players = inSlots(s, l.xi, c.formation, mine ? undefined : 0.95);
+  const bench = l.bench.map((id) => toMatch(s.players[id]!, mine ? undefined : 0.95));
+  // Two players with one surname get their initial back, or the scoreboard would not say who scored.
+  const all = [...players, ...bench];
+  const shared = new Set(all.filter((p, i) => all.findIndex((q) => q.short === p.short) !== i).map((p) => p.short));
+  for (const p of all) if (shared.has(p.short)) p.short = `${p.name[0]} ${p.short}`;
   return {
-    name: c.name, short: c.short, kit: c.kit, players: inSlots(s, l.xi, c.formation, mine ? undefined : 0.95), bench: l.bench.map((id) => toMatch(s.players[id]!, mine ? undefined : 0.95)),
+    name: c.name, short: c.short, kit: c.kit, players, bench,
     formation: c.formation, stance: c.stance, tempo: c.tempo, injector: l.injector, trapper: l.trapper, flicker: l.flicker, strokeTaker: l.stroke, cornerBonus: clamp(coach, -0.1, 0.35),
   };
 }

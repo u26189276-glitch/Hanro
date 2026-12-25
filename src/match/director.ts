@@ -7,6 +7,7 @@ import { LENGTH } from './pitch';
 import { expectedGoals, pickScorer, strengthOf } from './strength';
 import { tuningFor } from './tuning';
 import type { MatchPlayer, Side, Stance, TeamSheet, Tempo } from './types';
+import { FORMATIONS } from './types';
 
 export const QUARTER = 900;
 
@@ -167,7 +168,7 @@ export class Director {
       for (const p of this.onPitch(side)) {
         this.mins.set(p.id, (this.mins.get(p.id) ?? 0) + s / 60);
         const tired = lerp(0.000135, 0.00006, clamp((p.sta - 25) / 70, 0, 1)) * (p.traits.includes('engine') ? 0.6 : 1);
-        const work = side === 0 && this.m.us.stance === 'press' ? 1.25 : 1;
+        const work = side === 0 && this.m.us.stance === 'press' ? 1.45 : 1;
         p.energy = clamp(p.energy - s * tired * work, 0.05, 1);
       }
     }
@@ -252,7 +253,7 @@ export class Director {
 
   private startDrive(): void {
     const tempo = this.m.us.tempo;
-    const rate = 27 * this.m.pace * (tempo === 'patient' ? 1.2 : tempo === 'direct' ? 0.85 : 1);
+    const rate = 27 * this.m.pace * (tempo === 'patient' ? 1.2 : tempo === 'direct' ? 0.92 : 1);
     this.drives++;
     this.phase = {
       kind: 'drive',
@@ -387,7 +388,11 @@ export class Director {
     // Danger rises with their quality, a turnover close to our goal, and playing a player short.
     let danger = 0.52 + edge * 0.0085 + short * 0.09 + (start - 45) * 0.0032;
     danger *= tuningFor(this.m.level).oppAttack;
-    danger *= stance === 'drop' ? 0.82 : stance === 'press' ? 1.1 : 1;
+    // Every way of attacking more leaves something open at the other end.
+    const { tempo, formation } = this.m.us;
+    danger *= stance === 'drop' ? 0.97 : stance === 'press' ? 1.24 : 1;
+    danger *= tempo === 'direct' ? 1.14 : tempo === 'patient' ? 0.88 : 1;
+    danger *= 1 + (4 - (FORMATIONS[formation]?.df ?? 4)) * 0.17;
     if (!this.m.home) danger *= 1.04;
     danger = clamp(danger, 0.08, 0.78);
 
@@ -421,8 +426,8 @@ export class Director {
     this.oppNext = null;
     if (!isDanger) {
       const r = rng.next();
-      const high = stance === 'press' ? 0.5 : stance === 'drop' ? 0.08 : 0.24;
-      const deep = stance === 'press' ? 0.18 : stance === 'drop' ? 0.6 : 0.34;
+      const high = stance === 'press' ? 0.4 : stance === 'drop' ? 0.03 : 0.24;
+      const deep = stance === 'press' ? 0.18 : stance === 'drop' ? 0.78 : 0.34;
       if (r < high) {
         lines.push({ text: this.voice.say('lostHigh', names), ...at(rng.range(54, 66)), tone: 'good' });
         this.setUs(rng.range(52, 64), 'open', 'Won it high');

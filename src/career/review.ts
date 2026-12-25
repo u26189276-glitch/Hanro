@@ -7,7 +7,7 @@ import { nth } from './matchday';
 import { departs, legendOf, news, refreshMarket } from './market';
 import { DIV_NAMES, sponsorName } from './names';
 import { avgRating, blankStats, developWeek, fairWage, fullName, ovr, playersOf, retireChance } from './players';
-import { CUP_ROUNDS, divTable, tieWinner } from './season';
+import { CUP_ROUNDS, divTable, rankOf, tieWinner } from './season';
 import type { Club, GameState, JobOffer, Player, Review } from './types';
 import { DIV_LEVEL, fillSquad, numberSquad, setObjective, startFixtures, takeOver } from './world';
 
@@ -51,8 +51,10 @@ function jobOffers(s: GameState, sacked: boolean, r: Rng): JobOffer[] {
   const out: JobOffer[] = [];
   const others = s.clubs.filter((c) => c.id !== s.mine);
   if (sacked) {
-    const lower = others.filter((c) => c.div >= mine.div && c.rep <= Math.max(45, rep + 25));
-    const pool = lower.length >= 3 ? lower : others.filter((c) => c.div === 3);
+    // Nobody hires a sacked coach straight after winning promotion.
+    const stuck = others.filter((c) => c.div === 1 || rankOf(s, c.id) > MOVES);
+    const lower = stuck.filter((c) => c.div >= mine.div && c.rep <= Math.max(45, rep + 25));
+    const pool = lower.length >= 3 ? lower : stuck.filter((c) => c.div === 3);
     for (const c of r.shuffle([...pool]).slice(0, 3)) out.push({ club: c.id, why: 'They need a coach and will take a chance on you.' });
     return out;
   }

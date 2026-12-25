@@ -332,12 +332,13 @@ export class PitchScene extends Phaser.Scene {
         o.fillStyle(num(P.ink), 1).fillRect(x - 4, y - 37 + bob, 9, 3).fillRect(x - 3, y - 34 + bob, 7, 1).fillRect(x - 2, y - 33 + bob, 5, 2);
         o.fillStyle(num(P.ball), 1).fillRect(x - 3, y - 36 + bob, 7, 1).fillRect(x - 2, y - 35 + bob, 5, 1).fillRect(x - 1, y - 34 + bob, 3, 1).fillRect(x, y - 33 + bob, 1, 1);
       } else if (this.markers) {
-        // Shape as well as colour: our side stands on a bar, theirs on two dots.
-        if (a.side === 0) g.fillStyle(num(P.white), 0.9).fillRect(x - 5, y + 2, 11, 1);
-        else g.fillStyle(num(P.ink), 0.9).fillRect(x - 5, y + 2, 2, 2).fillRect(x + 4, y + 2, 2, 2);
+        // Shape as well as colour: our side stands in a white ring, theirs on a dark cross.
+        if (a.side === 0) g.lineStyle(1, num(P.white), 0.75).strokeEllipse(x, y, 18, 7, 20);
+        else g.fillStyle(num(P.ink), 0.75).fillRect(x - 10, y, 4, 1).fillRect(x + 7, y, 4, 1).fillRect(x, y + 3, 1, 3);
       }
       if (a.star && a.key !== f.focus) {
-        o.fillStyle(num(P.ball), 1).fillRect(x - 1, y - 31, 3, 1).fillRect(x, y - 32, 1, 3);
+        o.fillStyle(num(P.ink), 1).fillRect(x - 4, y - 36, 9, 4).fillRect(x - 2, y - 38, 5, 8);
+        o.fillStyle(num(P.ball), 1).fillRect(x - 3, y - 35, 7, 1).fillRect(x, y - 37, 1, 2).fillRect(x - 1, y - 36, 3, 4).fillRect(x - 2, y - 32, 2, 1).fillRect(x + 1, y - 32, 2, 1);
       }
     }
     if (f.warn) {

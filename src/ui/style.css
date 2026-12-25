@@ -88,32 +88,36 @@ h3 { font-size: var(--f); line-height: 1.2; }
 .who .bar { background: var(--dusk); }
 .strokename { position: absolute; right: max(calc(6 * var(--u)), env(safe-area-inset-right)); bottom: calc(44 * var(--u)); font-family: var(--display); background: var(--ball); color: var(--ink); padding: calc(2 * var(--u)) calc(5 * var(--u)); opacity: 0; }
 .strokename.on { opacity: 1; }
-.banner { position: absolute; left: 0; right: 0; top: 32%; text-align: center; background: var(--ink); color: var(--white); padding: calc(5 * var(--u)) 0 calc(4 * var(--u)); display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--u)); transform: scaleY(0); transition: transform 90ms steps(3); border-block: calc(2 * var(--u)) solid var(--fog); }
-.banner.on { transform: none; }
+.banner { position: absolute; left: 0; right: 0; top: 32%; text-align: center; background: var(--ink); color: var(--white); padding: calc(5 * var(--u)) 0 calc(4 * var(--u)); display: flex; flex-direction: column; align-items: center; gap: calc(2 * var(--u)); border-block: calc(2 * var(--u)) solid var(--fog); }
+.banner:not(.on) { visibility: hidden; }
+.banner.on:not(.mini) { animation: banner 90ms steps(3); }
+@keyframes banner { from { transform: scaleY(0); } }
 .banner b { font-size: calc(var(--f) * 3); line-height: 0.9; }
 .banner.plain { padding: calc(3 * var(--u)) 0 calc(2 * var(--u)); top: 24%; }
 .banner.plain b { font-size: calc(var(--f) * 2); }
 .banner.good { border-color: var(--ball); }
 .banner.good b { color: var(--ball); }
 .banner.bad { border-color: var(--coral); }
-.hud[data-view='shoot'] .banner { top: auto; bottom: 6%; }
-.hud[data-view='save'] .banner { top: 13%; }
-.hud[data-view='shoot'] .hud .banner.mini { left: 50%; right: auto; top: 14%; bottom: auto; width: max-content; transform: translateX(-50%); padding: calc(3 * var(--u)) calc(8 * var(--u)) calc(2 * var(--u)); transition: none; }
-.hud .banner.mini:not(.on) { visibility: hidden; }
-.hud .banner.mini b { font-size: calc(var(--f) * 1); }
-.prompt { bottom: auto; top: 66%; }
-.hud[data-view='save'] .prompt { bottom: auto; top: 13%; }
+.banner.bad b { color: #ff8f80; }
+.banner.good span, .banner.bad span { color: var(--white); }
+/* Small banners appear while the ball is live, so they stay clear of it. */
+.banner.mini { left: 50%; right: auto; top: calc(26 * var(--u)); width: max-content; max-width: 70vw; transform: translateX(-50%); padding: calc(3 * var(--u)) calc(9 * var(--u)) calc(2 * var(--u)); gap: 0; border-block-width: var(--u); }
+.banner.mini b { font-size: var(--f); line-height: 1.1; }
+.hud[data-view='shoot'] .banner:not(.mini) { top: auto; bottom: 6%; }
+.hud[data-view='save'] .banner:not(.mini) { top: 13%; }
 .prompt { position: absolute; left: 50%; bottom: max(calc(9 * var(--u)), env(safe-area-inset-bottom)); transform: translateX(-50%); background: var(--paper); color: var(--ink); padding: calc(4 * var(--u)) calc(8 * var(--u)) calc(3 * var(--u)); display: none; flex-direction: column; text-align: center; width: max-content; max-width: 64vw; }
 .prompt.on { display: flex; }
 .prompt small { font-size: inherit; color: var(--soft); }
 .prompt.coach { font-family: var(--display); box-shadow: 0 0 0 calc(2 * var(--u)) var(--ball), 0 0 0 calc(3 * var(--u)) var(--ink); bottom: calc(16 * var(--u)); }
 .prompt.coach small { font-family: var(--body); }
+.hud[data-view='save'] .prompt { bottom: auto; top: calc(28 * var(--u)); }
+.hud[data-view='save']:has(.banner.on) .prompt { display: none; }
 .feed { position: absolute; left: 50%; bottom: max(calc(8 * var(--u)), env(safe-area-inset-bottom)); transform: translateX(-50%); width: min(calc(290 * var(--u) * var(--ts)), 90vw); display: none; flex-direction: column; gap: var(--u); }
 .feed.on { display: flex; }
 .feed p { background: rgb(18 20 43 / 0.92); padding: calc(3 * var(--u)) calc(7 * var(--u)) calc(2 * var(--u)); border-left: calc(3 * var(--u)) solid var(--fog); }
 .feed p.danger { border-color: var(--amber); }
-.feed p.good { border-color: var(--ball); }
-.feed p.bad { border-color: var(--coral); }
+.feed p.good { border-color: var(--ball); color: var(--white); }
+.feed p.bad { border-color: var(--coral); color: #ffb3a8; }
 .feed p:not(:last-child) { color: var(--fog); }
 .overlay-host { position: absolute; inset: 0; display: none; place-items: center; }
 .covered .overlay-host { display: grid; background: rgb(18 20 43 / 0.45); }

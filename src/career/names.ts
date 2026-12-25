@@ -42,7 +42,7 @@ export const CLUB_SEEDS: [town: string, club: string, short: string, shirt: stri
   ['Tilling', 'Tilling Foxes', 'TIL', '#f28a2e', '#f6f6f0', '#23232f', 'halves', 9, 5],
   ['Marlow Cross', 'Marlow Cross', 'MLX', '#ee5a4f', '#f6f6f0', '#1f2a5e', 'sash', 0, 0],
   ['Greywick', 'Greywick Moon', 'GRE', '#23232f', '#a9b0bf', '#a9b0bf', 'plain', 11, 1],
-  ['Sandling', 'Sandling Shore', 'SAN', '#dcc48f', '#1fa7a0', '#1fa7a0', 'hoops', 7, 2],
+  ['Sandling', 'Sandling Shore', 'SAN', '#1fa7a0', '#dcc48f', '#dcc48f', 'hoops', 7, 2],
   ['Nettlebridge', 'Nettlebridge', 'NET', '#23955a', '#23232f', '#23232f', 'stripes', 5, 3],
   ['Cobble End', 'Cobble End', 'COB', '#b2243d', '#f6f6f0', '#f6f6f0', 'plain', 8, 5],
   ['Little Haven', 'Haven Crown', 'HAV', '#7a48b8', '#f6f6f0', '#23232f', 'stripes', 3, 1],

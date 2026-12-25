@@ -59,7 +59,7 @@ export function settingsPanel(back: () => void, inMatch = false): HTMLElement {
       body.append(
         seg('Text size', s.textScale, [[1, 'Normal'], [1.25, 'Large'], [1.5, 'Largest']], (v) => put({ textScale: v })),
         seg('Motion', s.reducedMotion, [[false, 'Full'], [true, 'Reduced']], (v) => put({ reducedMotion: v }), 'Reduced turns off shake, confetti and replays.'),
-        seg('Team markers', s.markers, [[true, 'On'], [false, 'Off']], (v) => put({ markers: v }), 'A bar under your players, two dots under theirs.'),
+        seg('Team markers', s.markers, [[true, 'On'], [false, 'Off']], (v) => put({ markers: v }), 'A white ring under your players, a dark cross under theirs.'),
         seg('Goal replays', s.replays, [[true, 'On'], [false, 'Off']], (v) => put({ replays: v })));
     } else {
       body.append(h('div', { class: 'keys' }, ACTIONS.map((a) => h('div', { class: 'line' }, h('span', {}, a.name), h('div', { class: 'seg' }, [0, 1].map((i) => keyButton(a.id, i as 0 | 1, draw)))))),

@@ -1,6 +1,7 @@
 import { avg } from '../../core/math';
 import { currentSlot, isFinal, myFixture, nth, opponentOf, position, slotName, venueFor } from '../../career/matchday';
 import { ovr, playersOf, shortName } from '../../career/players';
+import { DIV_NAMES } from '../../career/names';
 import { divTable, rankOf } from '../../career/season';
 import type { GameState } from '../../career/types';
 import { FREE_WEEKS, type FreeWeek } from '../../career/week';
@@ -42,7 +43,7 @@ export function homeScreen(a: App): HTMLElement {
     const v = venueFor(s, f);
     const side = (id: number): HTMLElement => {
       const c = s.clubs[id]!;
-      return h('div', { class: 'team' }, crest(c, 3), h('b', {}, c.name), h('span', {}, c.div === s.clubs[s.mine]!.div ? `${nth(rankOf(s, id))} in the league` : `Division ${c.div}`), h('span', {}, `Strength ${level(s, id)}`), formDots(lastFive(s, id)));
+      return h('div', { class: 'team' }, crest(c, 3), h('b', {}, c.name), h('span', {}, c.div !== s.clubs[s.mine]!.div ? DIV_NAMES[c.div - 1]! : lastFive(s, id).length ? `${nth(rankOf(s, id))} in the league` : 'New season'), h('span', {}, `Strength ${level(s, id)}`), formDots(lastFive(s, id)));
     };
     const hurt = o.lineup.xi.map((id) => s.players[id]!).filter((p) => p.energy < 55).length;
     // One name to look out for on each side.

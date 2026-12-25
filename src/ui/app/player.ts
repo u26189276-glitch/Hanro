@@ -41,7 +41,7 @@ export function playerDialog(a: App, id: number): void {
           h('div', { class: 'meter' }, h('span', {}, 'Energy'), bar(p.energy, 100, { low: 55 }), h('b', {}, p.injury ? `Hurt, ${p.injury} weeks` : p.ban ? `Banned, ${p.ban}` : `${Math.round(p.energy)}`)),
           h('div', { class: 'meter' }, h('span', {}, 'Morale'), bar(p.morale, 100, { low: 30 }), h('b', {}, moraleWord(p.morale))),
           kv('Form', formLong(p.form)), kv('Wage', `${money(p.wage)} a week`), kv('Value', money(valueOf(p))),
-          h('table', { class: 'mini' }, h('thead', {}, h('tr', {}, ['', 'Played', 'Goals', 'Assists', 'Rating', 'Cards'].map((x) => h('th', { scope: 'col' }, x)))), h('tbody', {}, stat(p.season, 'Season'), stat(p.club, 'Here'))),
+          h('table', { class: 'mini' }, h('thead', {}, h('tr', {}, [['', ''], ['Pld', 'Matches played'], ['Gls', 'Goals'], ['Ast', 'Assists'], ['Rtg', 'Average rating'], ['Crd', 'Cards']].map(([x, full]) => h('th', { scope: 'col', title: full, 'aria-label': full }, x)))), h('tbody', {}, stat(p.season, 'Season'), stat(p.club, 'Here'))),
           choose<AttrId | 'none'>('Own training', p.focus ?? 'none', [{ v: 'none', name: 'Team', note: 'Trains with everyone else.' }, ...ATTRS.filter((x) => (p.pos === 'GK' ? ['gk', 'pac', 'pas', 'sta'].includes(x.id) : x.id !== 'gk')).map((x) => ({ v: x.id as AttrId | 'none', name: x.name, note: x.what }))], (v) => { p.focus = v === 'none' ? null : v; a.commit(); }))),
       h('div', { class: 'actions' },
         button('Release', { kind: 'warn', class: 'small', onclick: () => {

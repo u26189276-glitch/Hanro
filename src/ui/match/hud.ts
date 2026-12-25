@@ -102,7 +102,7 @@ export class Hud {
 
   banner(text: string, tone: 'good' | 'bad' | 'plain' = 'plain', sub = '', ms = 1300): void {
     clear(this.bannerEl);
-    this.bannerEl.className = `banner on ${tone}${ms > 0 && ms <= 700 ? ' mini' : ''}`;
+    this.bannerEl.className = `banner on ${tone}${ms > 0 && ms <= 1100 ? ' mini' : ''}`;
     this.bannerEl.append(h('b', {}, text), sub ? h('span', {}, sub) : '');
     clearTimeout(this.bannerTimer);
     if (ms) this.bannerTimer = window.setTimeout(() => this.hideBanner(), ms);

@@ -175,7 +175,9 @@ function applyMatch(s: GameState, f: Fixture, m: MatchResult, rep: WeekReport, r
   if (gap > 0 && gap > (s.records.bigWin?.margin ?? 0)) s.records.bigWin = { text: line, margin: gap };
   if (gap < 0 && -gap > (s.records.bigLoss?.margin ?? 0)) s.records.bigLoss = { text: line, margin: -gap };
   // Matches decided without the player say nothing about how hard they find it.
-  if (!m.simulated) s.adaptive = clamp(s.adaptive + (won ? 0.028 + Math.min(3, gap) * 0.008 : lost ? -0.045 : 0.004), 0.05, 0.95);
+  // A run of results moves it faster, so it finds a new player's level within a few matches.
+  const run = Math.min(3, Math.max(0, Math.abs(s.streak) - 1)) * 0.014;
+  if (!m.simulated) s.adaptive = clamp(s.adaptive + (won ? 0.028 + Math.min(3, gap) * 0.008 + run : lost ? -0.045 - run : 0.004), 0.05, 0.95);
   s.tally.corners += m.stats[0].corners;
   s.tally.cornerGoals += m.stats[0].cornerGoals;
   s.tally.saves += m.saves;

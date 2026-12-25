@@ -54,6 +54,8 @@ export class App {
   private toastBox = h('div', { class: 'toast', role: 'status', 'aria-live': 'polite' });
   private warned = false;
   private attract: Attract | null = null;
+  /** The match on screen, if there is one. */
+  match: MatchController | null = null;
 
   constructor(private host: HTMLElement, private stage: Stage, private input: Input) {
     let store: Storage | null = null;
@@ -185,7 +187,8 @@ export class App {
   private header(bare: boolean): HTMLElement {
     const s = this.s;
     const c = s.clubs[s.mine]!;
-    return h('header', { class: 'top' }, crest(c), h('div', { class: 'name' }, h('b', {}, c.name), h('span', {}, `${DIV_NAMES[c.div - 1]}${bare ? '' : `, ${position(s)}`}`)),
+    const played = s.league[c.div - 1]!.flat().some((f) => f.hs !== undefined && (f.home === s.mine || f.away === s.mine));
+    return h('header', { class: 'top' }, crest(c), h('div', { class: 'name' }, h('b', {}, c.name), h('span', {}, `${DIV_NAMES[c.div - 1]}${bare || !played ? '' : `, ${position(s)}`}`)),
       h('div', { class: 'facts' }, h('span', { class: 'fact' }, `Season ${s.season}`, h('span', {}, s.phase === 'week' ? `Week ${s.week + 1} of ${s.calendar.length}` : 'Summer')),
         h('span', { class: `fact ${s.office.balance < 0 ? 'bad' : ''}` }, h('b', {}, money(s.office.balance)), h('span', {}, 'in the bank'))),
       button('Menu', { kind: 'quiet', class: 'small', onclick: () => this.menu() }));
@@ -310,7 +313,9 @@ export class App {
     this.closeAll();
     this.root.remove();
     const badges = [s.clubs[s.mine]!.badge, s.clubs[opponentOf(s, f)]!.badge] as const;
-    const r = await new MatchController(this.host, this.stage, this.input, setup, { venue: venueFor(s, f), badges: [badges[0], badges[1]] }).run();
+    this.match = new MatchController(this.host, this.stage, this.input, setup, { venue: venueFor(s, f), badges: [badges[0], badges[1]] });
+    const r = await this.match.run();
+    this.match = null;
     if (!r) return this.enter();
     s.tutorialDone = true;
     this.finishWeek(r);
