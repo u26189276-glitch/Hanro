@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "font": "node tools/make-font.mjs",
-    "sim:match": "sh tools/mm.sh"
+    "sim:match": "sh tools/mm.sh",
+    "sim": "tsx tools/seasons.ts"
   },
   "dependencies": {
     "phaser": "^4.3.0"
