@@ -8,7 +8,9 @@
     "build": "npm run typecheck && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "font": "node tools/make-font.mjs",
+    "sim:match": "sh tools/mm.sh"
   },
   "dependencies": {
     "phaser": "^4.3.0"

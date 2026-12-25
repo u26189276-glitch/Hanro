@@ -1,0 +1,1 @@
+{ "name": "Short Corner", "short_name": "Short Corner", "display": "fullscreen", "orientation": "landscape", "start_url": "/", "background_color": "#12142b", "theme_color": "#12142b", "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml" }] }
