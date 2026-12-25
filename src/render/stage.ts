@@ -20,6 +20,15 @@ export function measure(): View {
   return { w: Math.ceil(dw / s), h: Math.ceil(dh / s), u: s / dpr };
 }
 
+/** Career screens carry more text, so they use smaller art pixels, but never letters under 15 CSS pixels high. */
+export function menuUnit(): number {
+  const dpr = window.devicePixelRatio || 1;
+  const dw = window.innerWidth * dpr;
+  const dh = window.innerHeight * dpr;
+  const fit = Math.floor(Math.min(dw / 600, dh / 330));
+  return Math.max(fit, Math.ceil(1.5 * dpr - 0.01), 1) / dpr;
+}
+
 export class Stage {
   readonly game: Phaser.Game;
   readonly pitch = new PitchScene();
@@ -59,7 +68,7 @@ export class Stage {
   }
   private resize(): void {
     const v = measure();
-    if (v.w === this.view.w && v.h === this.view.h && v.u === this.view.u) return;
+    if (v.w === this.view.w && v.h === this.view.h && v.u === this.view.u) return this.applyCss();
     this.view = v;
     this.game.scale.resize(v.w, v.h);
     this.game.scale.setZoom(v.u);
@@ -68,6 +77,7 @@ export class Stage {
   }
   private applyCss(): void {
     document.documentElement.style.setProperty('--u', `${this.view.u}px`);
+    document.documentElement.style.setProperty('--mu', `${menuUnit()}px`);
     document.documentElement.style.setProperty('--vw', String(this.view.w));
     document.documentElement.style.setProperty('--vh', String(this.view.h));
   }

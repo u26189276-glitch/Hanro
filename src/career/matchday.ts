@@ -88,7 +88,5 @@ export function venueFor(s: GameState, f: Fixture): MatchVenue {
   return { stand, time, colours: [host.kit.shirt, host.kit.trim], crowd: people / cap, seed: host.id * 31 + 5, name: `${host.town} ${['Green', 'Turf', 'Ground', 'Park', 'Fields'][host.id % 5]}`, people };
 }
 
-export const position = (s: GameState): string => {
-  const n = rankOf(s, s.mine);
-  return `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
-};
+export const nth = (n: number): string => `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'}`;
+export const position = (s: GameState): string => nth(rankOf(s, s.mine));

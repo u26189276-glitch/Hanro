@@ -3,6 +3,7 @@ import { Rng } from '../core/rng';
 import { emergencyCover } from './cover';
 import { blankLedger, leaguePrize, pay, sponsorWeekly, wageCapFor } from './economy';
 import { fixLineup, STAR_MAX } from './lineup';
+import { nth } from './matchday';
 import { departs, legendOf, news, refreshMarket } from './market';
 import { DIV_NAMES, sponsorName } from './names';
 import { avgRating, blankStats, developWeek, fairWage, fullName, ovr, playersOf, retireChance } from './players';
@@ -104,7 +105,7 @@ export function endSeason(s: GameState, r: Rng): void {
   // Decided now, so the review can say goodbye properly.
   for (const p of squad) if (r.chance(retireChance(p))) s.review.retired.push({ id: p.id, name: fullName(p), legend: !!legendOf(s, p) });
   s.phase = 'review';
-  news(s, `Season ${s.season}: finished ${rank}${rank === 1 ? 'st' : rank === 2 ? 'nd' : rank === 3 ? 'rd' : 'th'} in the ${DIV_NAMES[club.div - 1]}.`, objectiveMet ? 'good' : 'bad');
+  news(s, `Season ${s.season}: finished ${nth(rank)} in the ${DIV_NAMES[club.div - 1]}.`, objectiveMet ? 'good' : 'bad');
 }
 
 /** Other clubs age, grow, retire and recruit back towards the level of their division. */

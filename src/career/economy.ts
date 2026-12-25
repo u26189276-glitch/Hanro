@@ -5,7 +5,7 @@ import type { FacilityId, GameState, Ledger, Office } from './types';
 export const FACILITIES: Record<FacilityId, { name: string; what: string; level: (l: number) => string }> = {
   training: { name: 'Training turf', what: 'Players improve faster.', level: (l) => `+${l * 9}% growth` },
   medical: { name: 'Treatment room', what: 'Injuries heal sooner and tired legs recover.', level: (l) => `+${l * 3} energy a week` },
-  academy: { name: 'Academy', what: 'More and better youngsters each year.', level: (l) => `${2 + Math.floor(l / 2)} prospects a year` },
+  academy: { name: 'Academy', what: 'More and better youngsters each year.', level: (l) => `${2 + Math.floor(l / 2)} a year, ${['raw', 'fair', 'good', 'strong', 'excellent', 'elite'][l]} talent` },
   stadium: { name: 'Stadium', what: 'Room for more fans on match day.', level: (l) => `${CAPACITY[l]!.toLocaleString('en')} seats` },
 };
 export const CAPACITY = [450, 1000, 2000, 3400, 5200, 7800];
@@ -54,7 +54,7 @@ export function pay(s: GameState, kind: keyof Ledger, amount: number): void {
 export const money = (n: number): string => {
   const a = Math.abs(n);
   const t = a >= 1e6 ? `${(a / 1e6).toFixed(2)}m` : a >= 10000 ? `${Math.round(a / 1000)}k` : a >= 1000 ? `${(a / 1000).toFixed(1).replace(/\.0$/, '')}k` : String(Math.round(a));
-  return `${n < 0 ? '-' : ''}¤${t}`;
+  return `${n < 0 ? '-' : ''}£${t}`;
 };
 
 export function upgrade(s: GameState, id: FacilityId): string | null {

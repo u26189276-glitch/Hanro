@@ -71,7 +71,7 @@ export class Hud {
     clear(el);
     for (const l of list) {
       const m = l.len > QUARTER * 5 ? '' : `${Math.max(1, Math.ceil(l.len / 60))}`;
-      el.append(h('span', { class: `card ${l.kind}`, title: `${l.kind} card` }, m || '×'));
+      el.append(h('span', { class: `pcard ${l.kind}`, title: `${l.kind} card` }, m || '×'));
     }
   }
 

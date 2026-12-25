@@ -72,9 +72,9 @@ h3 { font-size: var(--f); line-height: 1.2; }
 .board .clock { font-family: var(--display); }
 .board .clock.low { color: var(--ball); }
 .cards { display: inline-flex; gap: var(--u); }
-.card { font-size: calc(8 * var(--u)); display: inline-grid; place-items: center; width: calc(8 * var(--u)); height: calc(10 * var(--u)); color: var(--ink); background: var(--green); font-family: var(--display); }
-.card.yellow { background: var(--ball); }
-.card.red { background: var(--coral); }
+.pcard { font-size: calc(8 * var(--u)); display: inline-grid; place-items: center; width: calc(8 * var(--u)); height: calc(10 * var(--u)); color: var(--ink); background: var(--green); font-family: var(--display); }
+.pcard.yellow { background: var(--ball); }
+.pcard.red { background: var(--coral); }
 .pausebtn { position: absolute; top: max(calc(3 * var(--u)), env(safe-area-inset-top)); left: max(calc(4 * var(--u)), env(safe-area-inset-left)); min-width: calc(22 * var(--u)); }
 .liftbtn { position: absolute; right: max(calc(6 * var(--u)), env(safe-area-inset-right)); bottom: max(calc(8 * var(--u)), env(safe-area-inset-bottom)); min-width: calc(40 * var(--u)); min-height: calc(26 * var(--u)); }
 .liftbtn.hide, .hud.covered .liftbtn { display: none; }
